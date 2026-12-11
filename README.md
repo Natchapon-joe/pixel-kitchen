@@ -19,7 +19,9 @@ Pixel Kitchen accepts JPEG, PNG, and WebP images up to 12 MB, 16 megapixels, and
 
 ## Deploy to GitHub Pages
 
-In the repository's **Settings → Pages**, choose **GitHub Actions** as the publishing source. Push to `main` or run **Deploy to GitHub Pages** from the Actions tab. The workflow exports the site to `out/` using the configured Pages base path.
+In the repository's **Settings → Pages → Build and deployment**, choose **GitHub Actions** as the publishing source before the first deployment. Then push to `main` or run **Deploy to GitHub Pages** from the Actions tab. The workflow exports the site to `out/` for the default project URL, with the repository name as the base path.
+
+If deployment reports a Pages 404, check that the publishing source is set to **GitHub Actions**. Once it is enabled, run **Deploy to GitHub Pages** again.
 
 To build the same static export locally for the `/pixel-kitchen/` project path, run:
 
