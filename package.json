@@ -1,0 +1,30 @@
+{
+  "name": "pixel-kitchen",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-sans-thai": "^5",
+    "@fontsource-variable/playfair-display": "^5",
+    "@fontsource-variable/plus-jakarta-sans": "^5",
+    "motion": "^12",
+    "next": "16.5.1",
+    "react": "^19",
+    "react-dom": "^19",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "tailwindcss": "^4",
+    "typescript": "~5.9"
+  }
+}
