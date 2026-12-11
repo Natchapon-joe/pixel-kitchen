@@ -1,21 +1,33 @@
 # Pixel Kitchen
 
-ฉากครัว 3D ที่สับเต้าหู้ก้อนเดียวให้เป็นโมเสกบนเขียง ใช้ Next.js, TypeScript, Tailwind CSS, Motion, Three.js และ Canvas สำหรับสุ่มตัวอย่างสีจากภาพ
+Pixel Kitchen is a full-screen 3D kitchen where each chop turns a block of tofu into a sharper pixel mosaic. It uses Next.js, TypeScript, Tailwind CSS, Motion, Three.js, and Canvas for image sampling.
 
-## รันในเครื่อง
+## Run locally
 
-ต้องใช้ Node.js 20.9 ขึ้นไป และ pnpm 12.11.2
+Requires Node.js 20.9 or later and pnpm 12.11.2.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-เปิด [http://localhost:3000](http://localhost:3000) แล้วกด **เริ่มสับพิกเซล** เพื่อใช้ภาพตัวอย่าง หรือเลือกภาพของตัวเองก่อน แต่ละรอบสับจะแบ่งด้านที่ยาวกว่าของชิ้นพิกเซลและเผยสีที่ละเอียดขึ้น โมเสกคงสัดส่วนของภาพต้นแบบและค้างอยู่บนเขียงหลังสับจบ กด **เล่นอีกครั้ง** เพื่อเล่นภาพเดิมได้
+Open [Pixel Kitchen](http://localhost:3000) and select **Start chopping** to use the sample, or choose your own image. Each chop splits the longer side of the tiles to reveal more detail. The finished mosaic keeps the source image's proportions and stays on the cutting board. Select **Replay** to watch it again.
 
-รองรับ JPEG, PNG และ WebP ขนาดไฟล์สูงสุด 12 MB ความละเอียดสูงสุด 16 ล้านพิกเซล และแต่ละด้านไม่เกิน 8,192 พิกเซล เบราว์เซอร์ที่เปิด WebGL 2 ไม่ได้จะใช้ฉากสำรองแบบ Canvas
+## Image support
 
-โมเสกรองรับสูงสุด 16,384 ชิ้น ภาพที่มีจำนวนพิกเซลอยู่ในขีดจำกัดใช้หนึ่งชิ้นต่อหนึ่งพิกเซล ส่วนภาพที่ใหญ่กว่าจะย่อกริดตัวอย่างสีตามสัดส่วนของภาพ
+Pixel Kitchen accepts JPEG, PNG, and WebP images up to 12 MB, 16 megapixels, and 8,192 pixels per side. The mosaic supports up to 16,384 tiles. Images within that limit use one tile per source pixel. Larger images are sampled to a grid that preserves their proportions. Browsers without WebGL 2 can use the 2D Canvas fallback.
+
+## Deploy to GitHub Pages
+
+In the repository's **Settings → Pages**, choose **GitHub Actions** as the publishing source. Push to `main` or run **Deploy to GitHub Pages** from the Actions tab. The workflow exports the site to `out/` using the configured Pages base path.
+
+To build the same static export locally for the `/pixel-kitchen/` project path, run:
+
+```sh
+PIXEL_KITCHEN_STATIC_EXPORT=true NEXT_PUBLIC_BASE_PATH=/pixel-kitchen pnpm build
+```
+
+## Checks
 
 ```sh
 pnpm typecheck

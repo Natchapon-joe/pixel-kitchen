@@ -6,6 +6,10 @@ import { createKitchen3D, type Kitchen3D } from "@/lib/kitchen-3d";
 import type { PixelSource } from "@/lib/pixel-source";
 import { KitchenArt } from "./kitchen-art";
 
+function formatPixelCount(value: number) {
+  return `${value.toLocaleString("en-US")} ${value === 1 ? "pixel" : "pixels"}`;
+}
+
 type StageProps = {
   photo: PixelSource | null;
   running: boolean;
@@ -34,7 +38,7 @@ export function KitchenStage({ photo, running, finished, reduced, status, status
     const target = webglCanvas.current;
     if (!target) return;
     const updateCount = (value: number) => {
-      if (count.current) count.current.textContent = value.toLocaleString("en-US");
+      if (count.current) count.current.textContent = formatPixelCount(value);
     };
     const dispose = () => {
       webgl.current?.dispose();
@@ -66,27 +70,27 @@ export function KitchenStage({ photo, running, finished, reduced, status, status
     if (!canvas.current || !useFallback) return;
     const controller = createKitchenScene(canvas.current, photo, running, reduced, finished,
       () => finishedCallback.current(), (value) => {
-        if (count.current) count.current.textContent = value.toLocaleString("en-US");
+        if (count.current) count.current.textContent = formatPixelCount(value);
       });
     return () => controller.dispose();
   }, [photo, running, finished, reduced, useFallback]);
 
   return (
-    <section className="kitchen-scene" aria-label="ฉากครัวสับพิกเซล" data-state={statusKind} data-renderer={renderer}>
+    <section className="kitchen-scene" aria-label="Pixel Kitchen chopping scene" data-state={statusKind} data-renderer={renderer}>
       <canvas className="scene-3d" ref={webglCanvas} aria-hidden="true" />
-      {renderer === "loading" && <p className="scene-loading" role="status">กำลังเปิดฉาก 3D</p>}
-      {useFallback && <>
+      {renderer === "loading" && <p className="scene-loading" role="status">Loading the 3D kitchen</p>}
+      {useFallback && <div className="scene-flat">
         <KitchenArt />
         <KitchenArt compact />
         <canvas className="scene-canvas" ref={canvas} aria-hidden="true" />
-      </>}
-      {renderer !== "loading" && <>
+      </div>}
+      {renderer !== "loading" && <div className="scene-hud">
         <div className="scene-status" role="status">
           <span className="state-dot" />{status}
-          {useFallback && <span className="scene-fallback">ฉากสำรอง 2D</span>}
+          {useFallback && <span className="scene-fallback">2D fallback</span>}
         </div>
-        <span className="scene-caption board-caption"><span ref={count}>1</span> พิกเซลบนเขียง</span>
-      </>}
+        <span className="board-caption" ref={count}>{formatPixelCount(1)}</span>
+      </div>}
     </section>
   );
 }

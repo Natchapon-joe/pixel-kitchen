@@ -3,19 +3,20 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { preparePhoto, prepareSample, releaseSource, type PixelSource, type Size } from "@/lib/pixel-source";
+import { publicAsset } from "@/lib/public-assets";
 import { Icon } from "./icon";
 import { KitchenStage } from "./kitchen-stage";
 
 type Status = "idle" | "ready" | "processing" | "completed" | "error";
 const labels: Record<Status, string> = {
-  idle: "รอวัตถุดิบ",
-  ready: "พร้อมลงเขียง",
-  processing: "กำลังสับพิกเซล",
-  completed: "สับเสร็จแล้ว",
-  error: "มีบางอย่างติดขัด",
+  idle: "Waiting for an image",
+  ready: "Ready to chop",
+  processing: "Chopping pixels",
+  completed: "Mosaic complete",
+  error: "Something went wrong",
 };
 const dimensions = (size: Size) => `${size.width.toLocaleString("en-US")} × ${size.height.toLocaleString("en-US")} px`;
-const fileError = (error: unknown) => error instanceof Error ? error.message : "เกิดปัญหา กรุณาลองอีกครั้ง";
+const fileError = (error: unknown) => error instanceof Error ? error.message : "Something went wrong. Please try again.";
 
 export function PixelKitchen() {
   const reduced = useReducedMotion() ?? false;
@@ -27,7 +28,6 @@ export function PixelKitchen() {
   const [cancelled, setCancelled] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
-  const kitchen = useRef<HTMLDivElement>(null);
   const loadTask = useRef<AbortController | null>(null);
   const animationTask = useRef<AbortController | null>(null);
   const photoRef = useRef<PixelSource | null>(null);
@@ -92,7 +92,7 @@ export function PixelKitchen() {
       loadTask.current = null;
       setLoading(false);
       setCancelled(false);
-      setError("วางภาพทีละหนึ่งไฟล์");
+      setError("Drop one image at a time.");
       if (!photoRef.current) setStatus("error");
     } else if (files.length === 1) void selectPhoto(files[0]);
   }
@@ -104,12 +104,6 @@ export function PixelKitchen() {
     setError("");
     setCancelled(false);
     setStatus("processing");
-    if (kitchen.current) {
-      const bounds = kitchen.current.getBoundingClientRect();
-      if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
-        kitchen.current.scrollIntoView({ block: "start", behavior: reduced ? "instant" : "smooth" });
-      }
-    }
     if (photoRef.current) return;
 
     try {
@@ -137,28 +131,21 @@ export function PixelKitchen() {
     setStatus(photoRef.current ? "ready" : "idle");
   }
 
-  const stageStatus = loading || (processing && !photo) ? "กำลังเปิดภาพ" : labels[status];
+  const stageStatus = loading || (processing && !photo) ? "Opening image" : labels[status];
 
   return (
-    <>
-      <header className="site-header">
-        <div className="shell header-inner">
-          <div className="brand"><img src="/pixel.svg" alt="" width="36" height="36" /><span>Pixel Kitchen</span></div>
-        </div>
+    <main className="kitchen-main">
+      <KitchenStage photo={photo} running={processing} finished={completed} reduced={reduced}
+        status={stageStatus} statusKind={status} onFinished={finish} />
+
+      <header className="kitchen-header">
+        <h1 className="brand"><img src={publicAsset("/pixel.svg")} alt="" width="36" height="36" /><span>Pixel Kitchen</span></h1>
       </header>
 
-      <main className="shell kitchen-main">
-        <div className="hero">
-          <h1>สับเต้าหู้<span>ให้เป็นภาพ</span></h1>
-          <p className="hero-description">เริ่มจากก้อนเดียว แล้วดูภาพค่อย ๆ ชัดขึ้นทีละชิ้นบนเขียง</p>
-        </div>
-
-        <div ref={kitchen} className="stage-anchor">
-          <KitchenStage photo={photo} running={processing} finished={completed} reduced={reduced}
-            status={stageStatus} statusKind={status} onFinished={finish} />
-        </div>
-
-        <section className="workbench" aria-label="เลือกภาพและเล่นอนิเมชัน">
+      <div className="kitchen-dock">
+        {error && <div className="feedback feedback-error" role="alert"><Icon name="info" />{error}</div>}
+        {cancelled && <div className="feedback" role="status"><Icon name="info" />Chopping canceled. You can start again.</div>}
+        <section className="workbench" aria-label="Image and playback controls">
           <div className={`upload-zone ${dragging ? "drop-active" : ""}`}
             onDragEnter={(event) => {
               if (processing || !event.dataTransfer.types.includes("Files")) return;
@@ -175,22 +162,22 @@ export function PixelKitchen() {
               if (!dragDepth.current) setDragging(false);
             }} onDrop={handleDrop}>
             <div className="upload-thumb">
-              {photo ? <img src={photo.url} alt="ภาพที่ใช้เป็นต้นแบบ" /> : <Icon name="image" />}
+              {photo ? <img src={photo.url} alt="Source image preview" /> : <Icon name="image" />}
             </div>
             <div className="upload-details">
               <div className="upload-title" title={photo?.name}>
-                {loading ? "กำลังเปิดภาพ…" : photo?.name ?? "เลือกภาพสำหรับโมเสก"}
+                {loading ? "Opening image…" : photo?.name ?? "Choose a mosaic image"}
               </div>
-              <div className="upload-meta">{photo ? dimensions(photo) : "ลาก JPEG, PNG หรือ WebP มาวาง · สูงสุด 12 MB"}</div>
+              <div className="upload-meta">{photo ? dimensions(photo) : "Drop a JPEG, PNG, or WebP up to 12 MB"}</div>
               <div className="file-actions">
                 <button className="text-button" type="button" onClick={() => input.current?.click()} disabled={processing}>
-                  <Icon name="upload" /> {photo ? "เปลี่ยนภาพ" : "เลือกไฟล์"}
+                  <Icon name="upload" /> {photo ? "Change image" : "Choose file"}
                 </button>
-                {!photo && <span className="sample-hint">หรือเริ่มด้วยภาพตัวอย่าง</span>}
+                {!photo && <span className="sample-hint">or use the sample</span>}
               </div>
             </div>
             <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden
-              aria-label="เลือกภาพต้นฉบับ" disabled={processing}
+              aria-label="Choose a source image" disabled={processing}
               onChange={(event) => {
                 const file = event.currentTarget.files?.[0];
                 event.currentTarget.value = "";
@@ -200,19 +187,16 @@ export function PixelKitchen() {
 
           <div className="workbench-action">
             {processing ? (
-              <button type="button" className="secondary-button cancel-button" onClick={cancel}><Icon name="close" /> ยกเลิก</button>
+              <button type="button" className="secondary-button cancel-button" onClick={cancel}><Icon name="close" /> Cancel</button>
             ) : (
               <motion.button ref={startButton} type="button" className="primary-button"
                 whileTap={reduced ? undefined : { scale: .98 }} disabled={loading} onClick={() => void start()}>
-                <Icon name={completed ? "reset" : "chef"} /> {completed ? "เล่นอีกครั้ง" : "เริ่มสับพิกเซล"}
+                <Icon name={completed ? "reset" : "chef"} /> {completed ? "Replay" : "Start chopping"}
               </motion.button>
             )}
           </div>
         </section>
-
-        {error && <div className="feedback feedback-error" role="alert"><Icon name="info" />{error}</div>}
-        {cancelled && <div className="feedback" role="status"><Icon name="info" />ยกเลิกแล้ว พร้อมเริ่มใหม่</div>}
-      </main>
-    </>
+      </div>
+    </main>
   );
 }

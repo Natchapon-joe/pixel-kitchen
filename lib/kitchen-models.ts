@@ -192,25 +192,52 @@ function makeCloth(scene: THREE.Scene) {
     p.setY(i, .027 + (.5 + .5 * Math.sin(11 * x + z * 2)) * (.05 + Math.abs(z) * .054));
   }
   cloth.computeVertexNormals();
-  mesh(scene, cloth, new THREE.MeshStandardMaterial({ map: fabric, roughness: .96, side: THREE.DoubleSide }), 4.72, .023, 1.26)
+  mesh(scene, cloth, new THREE.MeshStandardMaterial({ map: fabric, roughness: .96, side: THREE.DoubleSide }), 3.28, .023, 2.73)
     .rotation.y = -.29;
+}
+
+function makeUtensilRail(scene: THREE.Scene) {
+  const rail = new THREE.Group();
+  rail.position.set(1.16, 3.62, -3.31);
+  scene.add(rail);
+
+  const brass = standard("#b98f60", .52);
+  const wood = standard("#b8774e", .64);
+  const silicone = standard("#7f895a", .64);
+  box(rail, 2.56, .085, .085, .037, brass);
+  for (const x of [-1.17, 1.17]) {
+    const mount = mesh(rail, new THREE.CylinderGeometry(.11, .11, .26, 16), brass, x, 0, -.10);
+    mount.rotation.x = Math.PI / 2;
+  }
+
+  const loop = new THREE.TorusGeometry(.078, .018, 8, 16);
+  mesh(rail, loop, brass, -.59, -.08, .037);
+  mesh(rail, loop, brass, .51, -.08, .037);
+  box(rail, .115, .73, .087, .038, wood, -.59, -.52, .077).rotation.z = -.07;
+  mesh(rail, new THREE.SphereGeometry(1, 20, 12), wood, -.62, -1.01, .083).scale.set(.165, .255, .059);
+  box(rail, .106, .60, .082, .037, wood, .51, -.44, .069).rotation.z = .08;
+  box(rail, .31, .37, .09, .058, silicone, .55, -.89, .078).rotation.z = .08;
 }
 
 export function buildKitchen(scene: THREE.Scene) {
   scene.background = new THREE.Color("#ead6b9");
 
-  const counter = new THREE.MeshStandardMaterial({ color: "#f9e5c8", map: makeWood(false), roughness: .83 });
-  mesh(scene, new THREE.PlaneGeometry(52, 15).rotateX(-Math.PI / 2), counter, 0, 0, 3.5, false);
-  box(scene, 52, 8.5, .21, .03, standard("#dcc2a0"), 0, 4.19, -3.75, false);
+  const counterDepth = 34;
+  const counterWood = makeWood(false);
+  counterWood.wrapT = THREE.RepeatWrapping;
+  counterWood.repeat.y = counterDepth / 15;
+  const counter = new THREE.MeshStandardMaterial({ color: "#f9e5c8", map: counterWood, roughness: .83 });
+  mesh(scene, new THREE.PlaneGeometry(52, counterDepth).rotateX(-Math.PI / 2), counter, 0, 0, counterDepth / 2 - 4, false);
+  box(scene, 52, 14.05, .21, .03, standard("#dcc2a0"), 0, 7, -3.75, false);
   const tile = new RoundedBoxGeometry(1.3, .75, .105, 1, .035);
-  const tiles = new THREE.InstancedMesh(tile, standard("#fffaf0", .67), 160);
+  const tiles = new THREE.InstancedMesh(tile, standard("#fffaf0", .67), 28 * 18);
   const matrix = new THREE.Matrix4();
   const tileColors = ["#faedda", "#f8e7cf", "#f9e9d2", "#fcebd4", "#f9ead7"].map((color) => new THREE.Color(color));
   tiles.receiveShadow = true;
   for (let i = 0; i < tiles.count; i++) {
-    const row = Math.floor(i / 20);
-    const col = i % 20;
-    matrix.makeTranslation((col - 10) * 1.325 + (row % 2) * .66, .39 + row * .772, -3.58);
+    const row = Math.floor(i / 28);
+    const col = i % 28;
+    matrix.makeTranslation((col - 14) * 1.325 + (row % 2) * .66, .39 + row * .772, -3.58);
     tiles.setMatrixAt(i, matrix);
     tiles.setColorAt(i, tileColors[Math.floor(random(i * 22) * tileColors.length)]);
   }
@@ -234,6 +261,7 @@ export function buildKitchen(scene: THREE.Scene) {
   mesh(board, boardGeometry, boardMaterial, 0, 0, 0);
 
   makeCrockery(scene);
+  makeUtensilRail(scene);
   makeCloth(scene);
   makeHerb(scene);
 }

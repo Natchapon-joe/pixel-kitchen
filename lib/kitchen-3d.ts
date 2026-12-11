@@ -273,9 +273,10 @@ function mountKitchen(
     const azimuth = (roomy ? -.395 : -.346) + drift;
     camera.position.set(Math.sin(azimuth) * 11.2, lift, Math.cos(azimuth) * 11.2);
     camera.lookAt(roomy ? -.15 : 0, .33, -.11);
-    const halfHeight = (roomy ? 2.76 : Math.max(2.89, 3.61 / aspect)) * (1 - close * .073);
-    camera.top = halfHeight;
-    camera.bottom = -halfHeight;
+    const halfHeight = Math.max(roomy ? 2.76 : 3.14, (roomy ? 4.85 : 4.04) / aspect) * (1 - close * .073);
+    const centerY = -halfHeight * .10;
+    camera.top = centerY + halfHeight;
+    camera.bottom = centerY - halfHeight;
     camera.left = -halfHeight * aspect;
     camera.right = halfHeight * aspect;
     camera.updateProjectionMatrix();
@@ -311,7 +312,8 @@ function mountKitchen(
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
     aspect = width / height;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 600 ? 1.45 : 1.65));
+    const pixelRatio = Math.sqrt(2_600_000 / (width * height));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 600 ? 1.45 : 1.65, pixelRatio));
     renderer.setSize(width, height, false);
     queue();
   }

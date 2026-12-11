@@ -1,3 +1,5 @@
+import { publicAsset } from "./public-assets";
+
 export type Size = { width: number; height: number };
 export type TileGrid = {
   columns: number;
@@ -73,7 +75,7 @@ function inspectImage(buffer: ArrayBuffer): Size & { mime: string } {
     }
   }
 
-  throw new Error("เปิดไฟล์นี้ไม่ได้ กรุณาเลือกภาพ JPEG, PNG หรือ WebP ที่สมบูรณ์");
+  throw new Error("This file could not be opened. Choose a valid JPEG, PNG, or WebP image.");
 }
 
 function splitAxis(edges: number[]) {
@@ -142,7 +144,7 @@ function sampleLevels(image: HTMLImageElement, { width, height }: Size): Palette
   canvas.width = columns;
   canvas.height = rows;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) throw new Error("เบราว์เซอร์นี้เปิด Canvas ไม่ได้");
+  if (!ctx) throw new Error("This browser does not support Canvas.");
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(image, 0, 0, columns, rows);
   const pixels = ctx.getImageData(0, 0, columns, rows).data;
@@ -160,11 +162,11 @@ async function decodeSource(url: string, name: string, signal: AbortSignal): Pro
     await image.decode();
     signal.throwIfAborted();
     const size = { width: image.naturalWidth, height: image.naturalHeight };
-    if (!fitsImage(size)) throw new Error("ภาพใหญ่เกินขีดจำกัด กรุณาเลือกภาพที่มีความละเอียดต่ำลง");
+    if (!fitsImage(size)) throw new Error("This image is too large. Choose an image up to 16 megapixels and 8,192 pixels per side.");
     return { ...size, name, url, levels: sampleLevels(image, size) };
   } catch (error) {
     if (error instanceof DOMException && error.name === "EncodingError") {
-      throw new Error("อ่านข้อมูลภาพไม่ได้ ลองเลือกไฟล์ภาพอื่น");
+      throw new Error("This image could not be decoded. Try a different file.");
     }
     throw error;
   } finally {
@@ -173,13 +175,13 @@ async function decodeSource(url: string, name: string, signal: AbortSignal): Pro
 }
 
 export async function preparePhoto(file: File, signal: AbortSignal): Promise<PixelSource> {
-  if (!file.size) throw new Error("ไฟล์นี้ว่างเปล่า กรุณาเลือกไฟล์ใหม่");
-  if (file.size > MAX_FILE_BYTES) throw new Error("ภาพมีขนาดเกิน 12 MB กรุณาเลือกไฟล์ที่เล็กลง");
+  if (!file.size) throw new Error("This file is empty. Choose another image.");
+  if (file.size > MAX_FILE_BYTES) throw new Error("This file exceeds 12 MB. Choose a smaller image.");
 
   const header = inspectImage(await file.arrayBuffer());
   signal.throwIfAborted();
-  if (header.width < 1 || header.height < 1) throw new Error("อ่านขนาดภาพนี้ไม่ได้");
-  if (!fitsImage(header)) throw new Error("ภาพใหญ่เกินขีดจำกัด กรุณาเลือกภาพที่มีความละเอียดต่ำลง");
+  if (header.width < 1 || header.height < 1) throw new Error("This image has invalid dimensions.");
+  if (!fitsImage(header)) throw new Error("This image is too large. Choose an image up to 16 megapixels and 8,192 pixels per side.");
 
   const image = file.type === header.mime ? file : new Blob([file], { type: header.mime });
   const url = URL.createObjectURL(image);
@@ -192,7 +194,7 @@ export async function preparePhoto(file: File, signal: AbortSignal): Promise<Pix
 }
 
 export function prepareSample(signal: AbortSignal) {
-  return decodeSource("/sample.svg", "ภาพตัวอย่าง", signal);
+  return decodeSource(publicAsset("/sample.svg"), "Sample image", signal);
 }
 
 export function releaseSource(source: PixelSource | null) {
